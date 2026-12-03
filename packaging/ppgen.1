@@ -19,7 +19,8 @@ error, the passphrase to standard output.
 Number of words, instead of the argument.
 .TP
 .BR \-s ", " \-\-sep " \fIsep\fR"
-Separator between the words (default "\-").
+Separator between the words (default "\-"). It must not be empty or contain
+the letters a\(enz, so that every phrase splits back into its words.
 .TP
 .B \-q
 Don't print the entropy.

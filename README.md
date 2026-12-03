@@ -67,6 +67,9 @@ Flags:
   -version
     	show the version
 ```
+The separator must not be empty or contain a-z, so every phrase splits back into
+its words and the printed entropy holds; at most 1000 words.
+
 The entropy line goes to stderr, so `pw=$(ppgen 5)` captures only the passphrase; `-q` just keeps the terminal quiet.
 
 ## Word list

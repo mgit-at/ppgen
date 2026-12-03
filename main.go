@@ -20,6 +20,9 @@ func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
+// maxWords keeps a typo from allocating gigabytes; 1000 words are ~15,800 bits
+const maxWords = 1000
+
 func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("ppgen", flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -78,8 +81,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	if num < 1 {
-		fmt.Fprintf(stderr, "ppgen: number of words must be at least 1, got %d\n", num)
+	if num < 1 || num > maxWords {
+		fmt.Fprintf(stderr, "ppgen: number of words must be between 1 and %d, got %d\n", maxWords, num)
+		return 2
+	}
+	// The words are a-z only: a separator without those letters keeps every phrase
+	// uniquely splittable, so the printed entropy is the real one
+	if sep == "" || strings.ContainsFunc(sep, func(r rune) bool { return r >= 'a' && r <= 'z' }) {
+		fmt.Fprintf(stderr, "ppgen: separator %q must not be empty or contain a-z\n", sep)
 		return 2
 	}
 
