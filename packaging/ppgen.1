@@ -1,0 +1,44 @@
+.TH PPGEN 1 "December 2026" "ppgen" "User Commands"
+.SH NAME
+ppgen \- generate passphrases from common English words
+.SH SYNOPSIS
+.B ppgen
+.RI [ flags ]
+.RI [ N ]
+.SH DESCRIPTION
+.B ppgen
+prints a passphrase of
+.I N
+words (default 3), each picked uniformly at random from a list of 58,108
+common English words, joined with a separator. Every word adds about 15.8 bits
+of entropy: 5 words give about 79 bits. The entropy is printed to standard
+error, the passphrase to standard output.
+.SH OPTIONS
+.TP
+.BI \-n " N"
+Number of words, instead of the argument.
+.TP
+.BR \-s ", " \-\-sep " \fIsep\fR"
+Separator between the words (default "\-").
+.TP
+.B \-q
+Don't print the entropy.
+.TP
+.B \-\-dump
+Print the word list, one word per line.
+.TP
+.BR \-V ", " \-\-version
+Show the version.
+.TP
+.BR \-h ", " \-\-help
+Show the help message.
+.SH EXIT STATUS
+0 on success, 1 on errors reading random numbers or writing the output, 2 on
+invalid arguments.
+.SH EXAMPLES
+.nf
+$ ppgen 5
+$ ppgen \-q \-s ' ' 4
+.fi
+.SH SEE ALSO
+https://github.com/mgit-at/ppgen

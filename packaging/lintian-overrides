@@ -1,0 +1,4 @@
+# Go binaries are statically linked
+ppgen: statically-linked-binary [usr/bin/ppgen]
+# the changelog is part of the GitHub release
+ppgen: no-changelog usr/share/doc/ppgen/changelog.gz (native package)
