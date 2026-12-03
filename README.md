@@ -67,7 +67,7 @@ Flags:
   -version
     	show the version
 ```
-The entropy goes to stderr, so `pw=$(ppgen -q 5)` captures only the passphrase.
+The entropy line goes to stderr, so `pw=$(ppgen 5)` captures only the passphrase; `-q` just keeps the terminal quiet.
 
 ## Word list
 The list is front coded in `words.bin` and compiled into the binary. Words are
