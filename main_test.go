@@ -58,7 +58,7 @@ func TestRun(t *testing.T) {
 		stdout   *regexp.Regexp
 		stderrIn string
 	}{
-		{"default", nil, 0, regexp.MustCompile(`^[a-z]+(-[a-z]+){2}\n$`), "Password Entropy: 2^47.48"},
+		{"default", nil, 0, phrase, "Password Entropy: 2^79.13"},
 		{"positional", []string{"5"}, 0, phrase, "2^79.13"},
 		{"flag", []string{"-n", "5"}, 0, phrase, ""},
 		{"separator", []string{"-q", "-s", " ", "4"}, 0, regexp.MustCompile(`^[a-z]+( [a-z]+){3}\n$`), ""},

@@ -51,14 +51,14 @@ $ gh attestation verify ppgen_0.9.0_linux_amd64.tar.gz -R mgit-at/ppgen
 ```sh
 usage: ppgen [flags] [N]
 
-Generates a passphrase of N words (default 3).
+Generates a passphrase of N words (default 5).
 
 Flags:
   -V	show the version
   -dump
     	print the word list, one word per line
   -n int
-    	number of words (default 3)
+    	number of words (default 5)
   -q	don't print the entropy to stderr
   -s string
     	separator between the words (default "-")

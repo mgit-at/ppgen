@@ -24,7 +24,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("ppgen", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	fs.Usage = func() {
-		fmt.Fprintf(stderr, "usage: ppgen [flags] [N]\n\nGenerates a passphrase of N words (default 3).\n\nFlags:\n")
+		fmt.Fprintf(stderr, "usage: ppgen [flags] [N]\n\nGenerates a passphrase of N words (default 5).\n\nFlags:\n")
 		fs.PrintDefaults()
 	}
 	var (
@@ -33,7 +33,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		quiet, dump bool
 		showVersion bool
 	)
-	fs.IntVar(&num, "n", 3, "number of words")
+	fs.IntVar(&num, "n", 5, "number of words")
 	fs.StringVar(&sep, "s", "-", "separator between the words")
 	fs.StringVar(&sep, "sep", "-", "separator between the words")
 	fs.BoolVar(&quiet, "q", false, "don't print the entropy to stderr")
