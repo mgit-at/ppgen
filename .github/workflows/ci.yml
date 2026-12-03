@@ -37,3 +37,39 @@ jobs:
           go-version-file: go.mod
       - run: go test -race ./...
 
+
+  release-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean
+      - name: test debian package
+        run: |
+          ls -l dist/
+          dpkg-deb --info dist/ppgen_*_linux_amd64.deb
+          dpkg-deb --contents dist/ppgen_*_linux_amd64.deb
+          sudo apt-get install -y --no-install-recommends lintian
+          lintian --fail-on error,warning dist/ppgen_*.deb
+          sudo dpkg -i dist/ppgen_*_linux_amd64.deb
+          test "$(command -v ppgen)" = /usr/bin/ppgen
+          ppgen --version
+          ppgen -q 5 | grep -Eq '^[a-z]+(-[a-z]+){4}$'
+          test "$(ppgen --dump | wc -l)" = 58108
+          sudo dpkg -r ppgen
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.deb
+            dist/checksums.txt
+          retention-days: 7
