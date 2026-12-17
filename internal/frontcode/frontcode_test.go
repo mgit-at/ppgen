@@ -3,6 +3,7 @@ package frontcode
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -16,6 +17,47 @@ func TestRoundTrip(t *testing.T) {
 		}
 	}
 	checkRoundTrip(t, sortedUnique(words))
+}
+
+// TestBlockSizes covers the lengths where the block count changes.
+func TestBlockSizes(t *testing.T) {
+	for _, n := range []int{0, 1, BlockSize - 1, BlockSize, BlockSize + 1} {
+		checkRoundTrip(t, numbered(n))
+	}
+}
+
+func numbered(n int) []string {
+	words := make([]string, n)
+	for i := range words {
+		words[i] = fmt.Sprintf("w%03d", i)
+	}
+	return words
+}
+
+func TestWordOutOfRange(t *testing.T) {
+	l, err := New(mustEncode(t, []string{"a", "b"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, i := range []int{-1, l.Len()} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("Word(%d) did not panic", i)
+				}
+			}()
+			l.Word(i)
+		}()
+	}
+}
+
+func mustEncode(t *testing.T, words []string) []byte {
+	t.Helper()
+	enc, err := Encode(words)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return enc
 }
 
 func TestMaxWordLen(t *testing.T) {
@@ -59,8 +101,12 @@ func checkRoundTrip(t *testing.T, words []string) {
 		}
 	}
 	var dump bytes.Buffer
-	if _, err := l.WriteTo(&dump); err != nil {
+	n, err := l.WriteTo(&dump)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if n != int64(dump.Len()) {
+		t.Errorf("WriteTo returned %d bytes, wrote %d", n, dump.Len())
 	}
 	var want strings.Builder
 	for _, w := range words {
@@ -95,6 +141,7 @@ func TestEncodeRejects(t *testing.T) {
 		"duplicate": {"a", "a"},
 		"empty":     {""},
 		"nul":       {"a\x00b"},
+		"nul first": {"\x00a"},
 		"too long":  {strings.Repeat("a", MaxWordLen+1)},
 	} {
 		if _, err := Encode(words); err == nil {
@@ -110,11 +157,14 @@ func TestNewRejectsCorrupt(t *testing.T) {
 	}
 	// the single block starts at offset 0; pointing it at the end of the data leaves no word
 	pastEnd := bytes.Clone(enc)
+	twoBlocks := mustEncode(t, numbered(BlockSize+1))
 	binary.LittleEndian.PutUint32(pastEnd[8:], uint32(len(enc)-12))
 	for name, b := range map[string][]byte{
 		"short":         enc[:4],
 		"truncated":     enc[:9],
 		"offset at end": pastEnd,
+		// the header announces two blocks, but only the first offset is there
+		"offset table cut off": twoBlocks[:12],
 	} {
 		if _, err := New(b); err == nil {
 			t.Errorf("%s: New succeeded", name)
