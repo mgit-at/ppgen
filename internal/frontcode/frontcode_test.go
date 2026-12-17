@@ -2,6 +2,7 @@ package frontcode
 
 import (
 	"bytes"
+	"encoding/binary"
 	"strings"
 	"testing"
 )
@@ -15,6 +16,11 @@ func TestRoundTrip(t *testing.T) {
 		}
 	}
 	checkRoundTrip(t, sortedUnique(words))
+}
+
+func TestMaxWordLen(t *testing.T) {
+	long := strings.Repeat("a", MaxWordLen)
+	checkRoundTrip(t, []string{long[:MaxWordLen-1], long})
 }
 
 // FuzzRoundTrip encodes the newline separated words of the input, minus those
@@ -102,9 +108,13 @@ func TestNewRejectsCorrupt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// the single block starts at offset 0; pointing it at the end of the data leaves no word
+	pastEnd := bytes.Clone(enc)
+	binary.LittleEndian.PutUint32(pastEnd[8:], uint32(len(enc)-12))
 	for name, b := range map[string][]byte{
-		"short":     enc[:4],
-		"truncated": enc[:9],
+		"short":         enc[:4],
+		"truncated":     enc[:9],
+		"offset at end": pastEnd,
 	} {
 		if _, err := New(b); err == nil {
 			t.Errorf("%s: New succeeded", name)
