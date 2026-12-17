@@ -44,7 +44,7 @@ $ go install github.com/mgit-at/ppgen@latest
 Every release artifact has a signed build provenance attestation: it proves the
 file was built by this repository's release workflow from the tagged commit.
 ```sh
-$ gh attestation verify ppgen_0.9.0_linux_amd64.tar.gz -R mgit-at/ppgen
+$ gh attestation verify ppgen_1.0.0_linux_amd64.tar.gz -R mgit-at/ppgen
 ```
 
 ## Usage:
