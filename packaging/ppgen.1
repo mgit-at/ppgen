@@ -15,14 +15,14 @@ of entropy: 5 words give about 79 bits. The entropy is printed to standard
 error, the passphrase to standard output.
 .SH OPTIONS
 .TP
-.BI \-n " N"
+.BR \-n ", " \-\-words " \fIN\fR"
 Number of words, instead of the argument.
 .TP
 .BR \-s ", " \-\-sep " \fIsep\fR"
 Separator between the words (default "\-"). It must not be empty or contain
 the letters a\(enz, so that every phrase splits back into its words.
 .TP
-.B \-q
+.BR \-q ", " \-\-quiet
 Don't print the entropy.
 .TP
 .B \-\-dump

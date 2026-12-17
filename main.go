@@ -4,7 +4,6 @@ package main
 import (
 	"crypto/rand"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"math"
@@ -12,6 +11,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
+	flag "github.com/spf13/pflag"
 )
 
 var version = "dev"
@@ -36,17 +37,17 @@ func run(args []string, stdout, stderr io.Writer) int {
 		quiet, dump bool
 		showVersion bool
 	)
-	fs.IntVar(&num, "n", 5, "number of words")
-	fs.StringVar(&sep, "s", "-", "separator between the words")
-	fs.StringVar(&sep, "sep", "-", "separator between the words")
-	fs.BoolVar(&quiet, "q", false, "don't print the entropy to stderr")
+	fs.IntVarP(&num, "words", "n", 5, "number of words")
+	fs.StringVarP(&sep, "sep", "s", "-", "separator between the words")
+	fs.BoolVarP(&quiet, "quiet", "q", false, "don't print the entropy to stderr")
 	fs.BoolVar(&dump, "dump", false, "print the word list, one word per line")
-	fs.BoolVar(&showVersion, "version", false, "show the version")
-	fs.BoolVar(&showVersion, "V", false, "show the version")
+	fs.BoolVarP(&showVersion, "version", "V", false, "show the version")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
+		fmt.Fprintln(stderr, "ppgen:", err)
+		fs.Usage()
 		return 2
 	}
 
@@ -62,12 +63,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 
-	nSet := false
-	fs.Visit(func(f *flag.Flag) { nSet = nSet || f.Name == "n" })
 	switch fs.NArg() {
 	case 0:
 	case 1:
-		if nSet {
+		if fs.Changed("words") {
 			fmt.Fprintln(stderr, "ppgen: give the number of words either with -n or as argument, not both")
 			return 2
 		}

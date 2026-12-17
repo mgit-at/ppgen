@@ -54,18 +54,11 @@ usage: ppgen [flags] [N]
 Generates a passphrase of N words (default 5).
 
 Flags:
-  -V	show the version
-  -dump
-    	print the word list, one word per line
-  -n int
-    	number of words (default 5)
-  -q	don't print the entropy to stderr
-  -s string
-    	separator between the words (default "-")
-  -sep string
-    	separator between the words (default "-")
-  -version
-    	show the version
+      --dump[=true|false]      print the word list, one word per line
+  -q, --quiet[=true|false]     don't print the entropy to stderr
+  -s, --sep string             separator between the words (default "-")
+  -V, --version[=true|false]   show the version
+  -n, --words int              number of words (default 5)
 ```
 The separator must not be empty or contain a-z, so every phrase splits back into
 its words and the printed entropy holds; at most 1000 words.

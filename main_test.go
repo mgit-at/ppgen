@@ -72,7 +72,7 @@ func TestRun(t *testing.T) {
 		{"letter separator", []string{"-s", "x"}, 2, regexp.MustCompile(`^$`), "must not be empty or contain a-z"},
 		{"capital separator", []string{"-q", "-s", "X", "2"}, 0, regexp.MustCompile(`^[a-z]+X[a-z]+\n$`), ""},
 		{"two args", []string{"1", "2"}, 2, regexp.MustCompile(`^$`), "usage"},
-		{"unknown flag", []string{"-x"}, 2, regexp.MustCompile(`^$`), "not defined"},
+		{"unknown flag", []string{"-x"}, 2, regexp.MustCompile(`^$`), "unknown shorthand flag"},
 		{"version", []string{"--version"}, 0, regexp.MustCompile(`^ppgen dev\n$`), ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
