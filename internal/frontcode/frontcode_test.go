@@ -14,7 +14,28 @@ func TestRoundTrip(t *testing.T) {
 			words = append(words, a+b)
 		}
 	}
-	words = sortedUnique(words)
+	checkRoundTrip(t, sortedUnique(words))
+}
+
+// FuzzRoundTrip encodes the newline separated words of the input, minus those
+// Encode rejects, and checks that both decoders return them unchanged.
+func FuzzRoundTrip(f *testing.F) {
+	f.Add("a\nab\nabc\nb")
+	f.Add(strings.Repeat("a", MaxWordLen-1) + "\n" + strings.Repeat("a", MaxWordLen))
+	f.Add("a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\nn\no\np\npa\npab")
+	f.Fuzz(func(t *testing.T, s string) {
+		var words []string
+		for _, w := range strings.Split(s, "\n") {
+			if w != "" && len(w) <= MaxWordLen && !strings.Contains(w, "\x00") {
+				words = append(words, w)
+			}
+		}
+		checkRoundTrip(t, sortedUnique(words))
+	})
+}
+
+func checkRoundTrip(t *testing.T, words []string) {
+	t.Helper()
 	enc, err := Encode(words)
 	if err != nil {
 		t.Fatal(err)
@@ -35,8 +56,12 @@ func TestRoundTrip(t *testing.T) {
 	if _, err := l.WriteTo(&dump); err != nil {
 		t.Fatal(err)
 	}
-	if want := strings.Join(words, "\n") + "\n"; dump.String() != want {
-		t.Errorf("WriteTo = %q, want %q", dump.String(), want)
+	var want strings.Builder
+	for _, w := range words {
+		want.WriteString(w + "\n")
+	}
+	if dump.String() != want.String() {
+		t.Errorf("WriteTo = %q, want %q", dump.String(), want.String())
 	}
 }
 

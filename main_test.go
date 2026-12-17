@@ -97,6 +97,41 @@ func TestQuiet(t *testing.T) {
 	}
 }
 
+// FuzzSeparator checks the property the separator rule exists for: every
+// accepted separator splits the phrase back into the words it was made of.
+func FuzzSeparator(f *testing.F) {
+	for _, sep := range []string{"-", " ", "", "a", "z", " and ", "`", "{", "X", "--", "é", "\n"} {
+		f.Add(sep)
+	}
+	inList := map[string]bool{}
+	for _, w := range dumpWords(f) {
+		inList[w] = true
+	}
+	f.Fuzz(func(t *testing.T, sep string) {
+		var stdout, stderr bytes.Buffer
+		code := run([]string{"-q", "--sep=" + sep, "3"}, &stdout, &stderr)
+		valid := sep != "" && !strings.ContainsAny(sep, "abcdefghijklmnopqrstuvwxyz")
+		if !valid {
+			if code != 2 {
+				t.Fatalf("separator %q: exit code %d, want 2", sep, code)
+			}
+			return
+		}
+		if code != 0 {
+			t.Fatalf("separator %q: exit code %d, want 0 (stderr %q)", sep, code, stderr.String())
+		}
+		parts := strings.Split(strings.TrimSuffix(stdout.String(), "\n"), sep)
+		if len(parts) != 3 {
+			t.Fatalf("separator %q: phrase %q splits into %d parts, want 3", sep, stdout.String(), len(parts))
+		}
+		for _, w := range parts {
+			if !inList[w] {
+				t.Fatalf("separator %q: part %q of %q is not in the word list", sep, w, stdout.String())
+			}
+		}
+	})
+}
+
 func TestEntropy(t *testing.T) {
 	if got, want := entropy(5), 5*math.Log2(wantWords); math.Abs(got-want) > 1e-9 {
 		t.Errorf("entropy(5) = %f, want %f", got, want)
