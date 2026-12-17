@@ -144,6 +144,28 @@ func TestEntropy(t *testing.T) {
 	}
 }
 
+// TestGenerateRange feeds generate fixed random bytes to show that both ends
+// of the list are reachable and that out of range values are drawn again
+// instead of wrapped. It relies on rand.Int reading two bytes per try for
+// 58,108 words; if a Go release changes that, this test fails, not passes.
+func TestGenerateRange(t *testing.T) {
+	r := bytes.NewReader([]byte{
+		0xe2, 0xfc, // 58108, one past the last word: rejected
+		0x00, 0x00, // 0
+		0xe2, 0xfb, // 58107
+	})
+	got, err := generate(r, 2, " ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := words.Word(0) + " " + words.Word(wantWords-1); got != want {
+		t.Errorf("generate = %q, want %q", got, want)
+	}
+	if r.Len() != 0 {
+		t.Errorf("%d random bytes left unread", r.Len())
+	}
+}
+
 // TestUniform is a sanity check, not a statistical proof: words are spread over
 // 16 equal ranges of the list within a generous margin.
 func TestUniform(t *testing.T) {
@@ -158,7 +180,11 @@ func TestUniform(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, w := range strings.Fields(phrase) {
-		counts[index[w]*buckets/wantWords]++
+		i, ok := index[w]
+		if !ok {
+			t.Fatalf("generated word %q is not in the word list", w)
+		}
+		counts[i*buckets/wantWords]++
 	}
 	for b, c := range counts {
 		if want := draws / buckets; c < want*9/10 || c > want*11/10 {
